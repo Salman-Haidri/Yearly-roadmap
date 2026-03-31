@@ -2,6 +2,11 @@ import WeatherWidget from './WeatherWidget'
 
 const YEAR = new Date().getFullYear()
 
+function calcProgress(priorities) {
+  if (!priorities?.length) return 0
+  return Math.round((priorities.filter(p => p.done).length / priorities.length) * 100)
+}
+
 function getCurrentQuarter() {
   const m = new Date().getMonth()
   if (m < 3) return 'Q1'
@@ -40,7 +45,7 @@ function YearProgressRing({ pct }) {
   )
 }
 
-export default function Overview({ quarters, projects, habits, habitLog, finance, onNav }) {
+export default function Overview({ quarters, projects, habits, habitLog, finance, todos = [], onToggleTodo, onNav }) {
   const now = new Date()
   const start = new Date(now.getFullYear(), 0, 1)
   const end   = new Date(now.getFullYear() + 1, 0, 1)
@@ -48,8 +53,9 @@ export default function Overview({ quarters, projects, habits, habitLog, finance
 
   const currentQ = quarters.find(q => q.id === `q${Math.ceil((now.getMonth() + 1) / 3)}`)
   const activeProjects = projects.filter(p => p.status === 'in-progress')
-  const doneProjects = projects.filter(p => p.status === 'completed')
   const today = now.toISOString().split('T')[0]
+  const todayTodos = todos.filter(t => t.dueDate === today || t.frequency === 'daily')
+  const doneProjects = projects.filter(p => p.status === 'completed')
   const doneToday = habits.filter(h => habitLog[`${h.id}_${today}`]).length
   const savingsPct = Math.round((finance.saved / finance.annualTarget) * 100)
 
@@ -116,16 +122,16 @@ export default function Overview({ quarters, projects, habits, habitLog, finance
               {currentQ.priorities.map((p, i) => (
                 <li key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '13px', color: 'var(--warm-white)', opacity: 0.8 }}>
                   <span style={{ color: 'var(--amber)', flexShrink: 0 }}>◈</span>
-                  {p}
+                  {p.text}
                 </li>
               ))}
             </ul>
             <div className="progress-track">
-              <div className="progress-fill progress-amber" style={{ width: `${currentQ.progress}%` }} />
+              <div className="progress-fill progress-amber" style={{ width: `${calcProgress(currentQ.priorities)}%` }} />
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '5px' }}>
               <span className="section-label">{currentQ.label} Progress</span>
-              <span className="font-mono" style={{ fontSize: '10px', color: 'var(--amber)' }}>{currentQ.progress}%</span>
+              <span className="font-mono" style={{ fontSize: '10px', color: 'var(--amber)' }}>{calcProgress(currentQ.priorities)}%</span>
             </div>
           </div>
         )}
@@ -134,26 +140,86 @@ export default function Overview({ quarters, projects, habits, habitLog, finance
         <WeatherWidget />
       </div>
 
-      {/* Active projects preview */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-          <div className="section-label">Active Projects</div>
-          <button className="btn btn-ghost btn-sm" onClick={() => onNav('projects')}>View All →</button>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '8px' }}>
-          {activeProjects.slice(0, 4).map(p => (
-            <div key={p.id} className="glass-card" style={{ padding: '12px' }} onClick={() => onNav('projects')}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '7px' }}>
+      {/* Bottom row: active projects + today's todos */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+
+        {/* Active projects */}
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <div className="section-label">Active Projects</div>
+            <button className="btn btn-ghost btn-sm" onClick={() => onNav('projects')}>View All →</button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {activeProjects.slice(0, 4).map(p => (
+              <div key={p.id} className="glass-card" style={{ padding: '10px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => onNav('projects')}>
                 <div style={{
                   width: '5px', height: '5px', borderRadius: '50%', flexShrink: 0,
                   background: { high: '#fb7185', medium: '#fbbf24', low: 'var(--muted)' }[p.priority],
                 }} />
-                <div style={{ fontSize: '12px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</div>
+                <div style={{ fontSize: '12px', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.title}</div>
+                <span className={`tag tag-${p.category}`}>{p.category}</span>
               </div>
-              <span className={`tag tag-${p.category}`}>{p.category}</span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+
+        {/* Today's todos */}
+        <div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <div className="section-label">
+              Today's Tasks
+              <span className="font-mono" style={{ marginLeft: '6px', color: 'var(--amber)' }}>
+                {todayTodos.filter(t => t.done).length}/{todayTodos.length}
+              </span>
+            </div>
+            <button className="btn btn-ghost btn-sm" onClick={() => onNav('todos')}>View All →</button>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {todayTodos.length === 0 ? (
+              <div className="glass-card" style={{ padding: '16px', textAlign: 'center' }}>
+                <span style={{ fontSize: '11px', color: 'var(--muted)', fontStyle: 'italic' }}>No tasks for today</span>
+              </div>
+            ) : todayTodos.slice(0, 5).map(t => (
+              <div
+                key={t.id}
+                className="glass-card"
+                style={{ padding: '9px 14px', display: 'flex', alignItems: 'center', gap: '9px', cursor: 'pointer' }}
+                onClick={() => onToggleTodo(t.id)}
+              >
+                <div style={{
+                  width: '14px', height: '14px', flexShrink: 0,
+                  border: `1.5px solid ${t.done ? 'var(--amber)' : 'var(--amber-dim)'}`,
+                  borderRadius: '2px',
+                  background: t.done ? 'var(--amber)' : 'transparent',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'all 0.2s',
+                }}>
+                  {t.done && (
+                    <svg width="8" height="6" viewBox="0 0 8 6" fill="none">
+                      <path d="M1 3L3 5L7 1" stroke="#080604" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </div>
+                <span style={{
+                  fontSize: '12px', flex: 1,
+                  color: t.done ? 'var(--muted)' : 'var(--warm-white)',
+                  textDecoration: t.done ? 'line-through' : 'none',
+                  transition: 'all 0.2s',
+                  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                }}>
+                  {t.title}
+                </span>
+                <span style={{
+                  fontSize: '9px', fontFamily: 'Space Mono',
+                  color: { high: '#fb7185', medium: '#fbbf24', low: 'var(--muted)' }[t.priority],
+                }}>
+                  {t.priority}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
       </div>
     </section>
   )

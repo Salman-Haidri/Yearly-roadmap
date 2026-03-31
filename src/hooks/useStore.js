@@ -6,26 +6,38 @@ const DEFAULT_QUARTERS = [
   {
     id: 'q1', label: 'Q1', months: 'Jan – Mar',
     theme: 'Build the Foundation',
-    priorities: ['Establish daily workout routine', 'Launch portfolio website', 'Read 3 books'],
-    progress: 65,
+    priorities: [
+      { text: 'Establish daily workout routine', done: true },
+      { text: 'Launch portfolio website', done: true },
+      { text: 'Read 3 books', done: false },
+    ],
   },
   {
     id: 'q2', label: 'Q2', months: 'Apr – Jun',
     theme: 'Expand & Explore',
-    priorities: ['Travel to one new country', 'Complete online course', 'Save $3,000'],
-    progress: 20,
+    priorities: [
+      { text: 'Travel to one new country', done: false },
+      { text: 'Complete online course', done: false },
+      { text: 'Save $3,000', done: false },
+    ],
   },
   {
     id: 'q3', label: 'Q3', months: 'Jul – Sep',
     theme: 'Accelerate Growth',
-    priorities: ['Land a new client', 'Run a 10K race', 'Launch side project'],
-    progress: 0,
+    priorities: [
+      { text: 'Land a new client', done: false },
+      { text: 'Run a 10K race', done: false },
+      { text: 'Launch side project', done: false },
+    ],
   },
   {
     id: 'q4', label: 'Q4', months: 'Oct – Dec',
     theme: 'Reflect & Consolidate',
-    priorities: ['Year-end review', 'Holiday travel', 'Plan next year roadmap'],
-    progress: 0,
+    priorities: [
+      { text: 'Year-end review', done: false },
+      { text: 'Holiday travel', done: false },
+      { text: 'Plan next year roadmap', done: false },
+    ],
   },
 ]
 
@@ -84,6 +96,19 @@ const DEFAULT_REFLECTIONS = [
   { id: 'r2', week: 'Week 11', date: '2025-03-17', wins: 'Finished book #3. Had a great call with potential client.', challenges: 'Skipped journaling 3 days.', lessons: 'Progress over perfection. Start small.', rating: 3 },
 ]
 
+const today = new Date().toISOString().split('T')[0]
+const thisWeek = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0]
+const thisMonth = new Date(Date.now() + 20 * 86400000).toISOString().split('T')[0]
+
+const DEFAULT_TODOS = [
+  { id: 'td1', title: 'Review morning emails', done: false, dueDate: today,     priority: 'high',   frequency: 'daily',   remark: 'Check inbox before 9am' },
+  { id: 'td2', title: 'Go for a 5K run',        done: false, dueDate: today,     priority: 'medium', frequency: 'daily',   remark: 'Evening run, track pace' },
+  { id: 'td3', title: 'Update portfolio content',done: false, dueDate: thisWeek, priority: 'high',   frequency: 'weekly',  remark: 'Add new case studies' },
+  { id: 'td4', title: 'Weekly grocery shopping', done: false, dueDate: thisWeek, priority: 'low',    frequency: 'weekly',  remark: '' },
+  { id: 'td5', title: 'Pay monthly bills',       done: false, dueDate: thisMonth,priority: 'high',   frequency: 'monthly', remark: 'Rent, utilities, subscriptions' },
+  { id: 'td6', title: 'Book dentist appointment',done: false, dueDate: thisMonth,priority: 'medium', frequency: 'monthly', remark: '' },
+]
+
 // Generate week days for habit tracker (current week Mon-Sun)
 export function getCurrentWeekDays() {
   const today = new Date()
@@ -106,6 +131,7 @@ export function useStore() {
   const [health] = useLocalStorage('dashboard_health', DEFAULT_HEALTH)
   const [travel, setTravel] = useLocalStorage('dashboard_travel', DEFAULT_TRAVEL)
   const [reflections, setReflections] = useLocalStorage('dashboard_reflections', DEFAULT_REFLECTIONS)
+  const [todos, setTodos] = useLocalStorage('dashboard_todos', DEFAULT_TODOS)
 
   // Toggle a habit cell: key = "habitId_date"
   const toggleHabit = (habitId, date) => {
@@ -120,12 +146,23 @@ export function useStore() {
   const addReflection = (r) => setReflections(prev => [{ ...r, id: `r_${Date.now()}` }, ...prev])
   const addTravel = (t) => setTravel(prev => [{ ...t, id: `t_${Date.now()}` }, ...prev])
   const updateTravelStatus = (id, status) => setTravel(prev => prev.map(t => t.id === id ? { ...t, status } : t))
-  const updateQuarterProgress = (id, progress) => setQuarters(prev => prev.map(q => q.id === id ? { ...q, progress } : q))
+  const updateQuarter = (id, updates) => setQuarters(prev => prev.map(q => q.id === id ? { ...q, ...updates } : q))
+  const toggleQuarterPriority = (quarterId, priorityIndex) =>
+    setQuarters(prev => prev.map(q => {
+      if (q.id !== quarterId) return q
+      const priorities = q.priorities.map((p, i) => i === priorityIndex ? { ...p, done: !p.done } : p)
+      return { ...q, priorities }
+    }))
+
+  const addTodo = (todo) => setTodos(prev => [{ ...todo, id: `td_${Date.now()}` }, ...prev])
+  const toggleTodo = (id) => setTodos(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t))
+  const updateTodo = (id, updates) => setTodos(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t))
+  const deleteTodo = (id) => setTodos(prev => prev.filter(t => t.id !== id))
 
   return {
-    quarters, projects, habits, habitLog, finance, health, travel, reflections,
+    quarters, projects, habits, habitLog, finance, health, travel, reflections, todos,
     toggleHabit, addProject, updateProject, deleteProject,
-    addReflection, addTravel, updateTravelStatus, updateQuarterProgress,
-    setFinance,
+    addReflection, addTravel, updateTravelStatus, updateQuarter, toggleQuarterPriority,
+    setFinance, addTodo, toggleTodo, updateTodo, deleteTodo,
   }
 }

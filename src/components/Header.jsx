@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 
 const NAV_ITEMS = [
-  { id: 'overview',    label: 'Overview' },
+  { id: 'overview',   label: 'Overview' },
   { id: 'quarterly',  label: 'Quarterly' },
   { id: 'projects',   label: 'Projects' },
+  { id: 'todos',      label: 'To-Do' },
   { id: 'habits',     label: 'Habits' },
   { id: 'finance',    label: 'Finance' },
   { id: 'health',     label: 'Health' },

@@ -9,6 +9,7 @@ import FinancialGoals from './components/FinancialGoals'
 import HealthTracker from './components/HealthTracker'
 import TravelPlanning from './components/TravelPlanning'
 import ReflectionSection from './components/ReflectionSection'
+import TodoList from './components/TodoList'
 import './index.css'
 
 const SECTIONS = ['overview', 'quarterly', 'projects', 'habits', 'finance', 'health', 'travel', 'reflect']
@@ -27,6 +28,8 @@ export default function App() {
             habits={store.habits}
             habitLog={store.habitLog}
             finance={store.finance}
+            todos={store.todos}
+            onToggleTodo={store.toggleTodo}
             onNav={setActiveSection}
           />
         )
@@ -34,7 +37,10 @@ export default function App() {
         return (
           <QuarterlyFocus
             quarters={store.quarters}
-            onProgressChange={store.updateQuarterProgress}
+            projects={store.projects}
+            onUpdate={store.updateQuarter}
+            onTogglePriority={store.toggleQuarterPriority}
+            onUpdateProject={store.updateProject}
           />
         )
       case 'projects':
@@ -71,6 +77,16 @@ export default function App() {
           <ReflectionSection
             reflections={store.reflections}
             onAdd={store.addReflection}
+          />
+        )
+      case 'todos':
+        return (
+          <TodoList
+            todos={store.todos}
+            onAdd={store.addTodo}
+            onToggle={store.toggleTodo}
+            onUpdate={store.updateTodo}
+            onDelete={store.deleteTodo}
           />
         )
       default:
