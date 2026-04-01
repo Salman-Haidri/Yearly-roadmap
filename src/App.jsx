@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useStore } from './hooks/useStore'
 import Header from './components/Header'
 import Overview from './components/Overview'
@@ -10,6 +10,7 @@ import HealthTracker from './components/HealthTracker'
 import TravelPlanning from './components/TravelPlanning'
 import ReflectionSection from './components/ReflectionSection'
 import TodoList from './components/TodoList'
+import AgentChat from './components/AgentChat'
 import './index.css'
 
 const SECTIONS = ['overview', 'quarterly', 'projects', 'habits', 'finance', 'health', 'travel', 'reflect']
@@ -17,6 +18,8 @@ const SECTIONS = ['overview', 'quarterly', 'projects', 'habits', 'finance', 'hea
 export default function App() {
   const [activeSection, setActiveSection] = useState('overview')
   const store = useStore()
+  const storeRef = useRef(store)
+  useEffect(() => { storeRef.current = store }, [store])
 
   const renderSection = () => {
     switch (activeSection) {
@@ -105,6 +108,7 @@ export default function App() {
       {/* App shell */}
       <div style={{ position: 'relative', zIndex: 2, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Header activeSection={activeSection} onNav={setActiveSection} />
+        <AgentChat storeRef={storeRef} />
 
         <main style={{ flex: 1, padding: '36px 32px 60px', maxWidth: '1400px', margin: '0 auto', width: '100%' }}>
           {/* Section transition wrapper */}

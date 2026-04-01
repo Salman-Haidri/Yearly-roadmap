@@ -159,10 +159,19 @@ export function useStore() {
   const updateTodo = (id, updates) => setTodos(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t))
   const deleteTodo = (id) => setTodos(prev => prev.filter(t => t.id !== id))
 
+  const addHabit = (habit) => setHabits(prev => [...prev, { ...habit, id: `h_${Date.now()}` }])
+  const updateHabit = (id, updates) => setHabits(prev => prev.map(h => h.id === id ? { ...h, ...updates } : h))
+  const deleteHabit = (id) => setHabits(prev => prev.filter(h => h.id !== id))
+
+  const updateTravel = (id, updates) => setTravel(prev => prev.map(t => t.id === id ? { ...t, ...updates } : t))
+  const deleteTravel = (id) => setTravel(prev => prev.filter(t => t.id !== id))
+
   return {
     quarters, projects, habits, habitLog, finance, health, travel, reflections, todos,
     toggleHabit, addProject, updateProject, deleteProject,
-    addReflection, addTravel, updateTravelStatus, updateQuarter, toggleQuarterPriority,
+    addReflection, addTravel, updateTravelStatus, updateTravel, deleteTravel,
+    updateQuarter, toggleQuarterPriority,
     setFinance, addTodo, toggleTodo, updateTodo, deleteTodo,
+    addHabit, updateHabit, deleteHabit,
   }
 }
