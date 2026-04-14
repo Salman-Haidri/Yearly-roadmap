@@ -1,9 +1,7 @@
 import { createReactAgent } from '@langchain/langgraph/prebuilt'
 import { ChatAnthropic } from '@langchain/anthropic'
 
-// Paste your Anthropic API key here
-const API_KEY = 'YOUR_API_KEY_HERE'
-
+// API key is loaded from .env — see .env.example for setup instructions
 const SYSTEM_PROMPT = `You are a personal dashboard assistant. You help the user manage their year roadmap — quarters, projects, to-dos, habits, and travel plans.
 
 When the user asks you to create, update, or delete something, always call get_dashboard_state first to see current IDs and data, then call the appropriate manage_* tool.
@@ -15,7 +13,7 @@ Today's date: ${new Date().toISOString().split('T')[0]}`
 export function createDashboardAgent(tools) {
   const model = new ChatAnthropic({
     model: 'claude-opus-4-6',
-    apiKey: API_KEY,
+    apiKey: import.meta.env.VITE_ANTHROPIC_API_KEY,
   })
 
   return createReactAgent({

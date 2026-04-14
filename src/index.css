@@ -226,6 +226,78 @@ button { cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
 .btn-ghost:hover { border-color: var(--amber-dim); color: var(--warm-white); }
 .btn-sm { padding: 3px 8px; font-size: 9px; }
 
+/* ─── Tiptap Rich Text Editor ───────────────── */
+.tiptap-editor {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(200,145,58,0.15);
+  border-radius: 3px;
+  min-height: 200px;
+  cursor: text;
+  transition: border-color 0.2s;
+}
+.tiptap-editor:focus-within {
+  border-color: rgba(200,145,58,0.35);
+}
+.tiptap-editor .ProseMirror {
+  outline: none;
+  min-height: 200px;
+  padding: 12px 14px;
+  color: var(--warm-white);
+  font-size: 13px;
+  line-height: 1.75;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted);
+  pointer-events: none;
+  float: left;
+  height: 0;
+  font-style: italic;
+}
+.tiptap-editor .ProseMirror h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 400;
+  color: var(--amber); margin: 12px 0 4px; line-height: 1.2;
+}
+.tiptap-editor .ProseMirror h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 400;
+  color: var(--amber); margin: 10px 0 3px; line-height: 1.2;
+}
+.tiptap-editor .ProseMirror h3 {
+  font-size: 13px; font-weight: 600;
+  color: var(--warm-white); margin: 8px 0 2px; letter-spacing: 0.04em;
+}
+.tiptap-editor .ProseMirror strong { color: var(--warm-white); font-weight: 600; }
+.tiptap-editor .ProseMirror em { font-style: italic; color: rgba(237,228,212,0.75); }
+.tiptap-editor .ProseMirror code {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  background: rgba(200,145,58,0.08); border: 1px solid rgba(200,145,58,0.15);
+  padding: 1px 5px; border-radius: 2px; color: var(--amber);
+}
+.tiptap-editor .ProseMirror pre {
+  background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+  border-radius: 3px; padding: 10px 14px; margin: 8px 0; overflow-x: auto;
+}
+.tiptap-editor .ProseMirror pre code {
+  background: none; border: none; padding: 0; color: var(--warm-white); font-size: 11px;
+}
+.tiptap-editor .ProseMirror ul, .tiptap-editor .ProseMirror ol {
+  padding-left: 18px; margin: 6px 0;
+}
+.tiptap-editor .ProseMirror li { margin: 3px 0; }
+.tiptap-editor .ProseMirror li p { margin: 0; }
+.tiptap-editor .ProseMirror blockquote {
+  border-left: 2px solid rgba(200,145,58,0.4);
+  padding-left: 12px; margin: 8px 0;
+  color: rgba(237,228,212,0.6); font-style: italic;
+}
+.tiptap-editor .ProseMirror hr {
+  border: none; border-top: 1px solid var(--border); margin: 14px 0;
+}
+.tiptap-editor .ProseMirror p { margin: 0 0 4px; }
+
 /* ─── Modal ──────────────────────────────────── */
 .modal-overlay {
   position: fixed; inset: 0;
@@ -244,6 +316,63 @@ button { cursor: pointer; font-family: 'Space Grotesk', sans-serif; }
   max-height: 85vh; overflow-y: auto;
   position: relative;
 }
+.modal-box-wide {
+  max-width: 760px;
+}
+.md-preview {
+  font-size: 13px;
+  color: var(--warm-white);
+  line-height: 1.75;
+  min-height: 120px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(200,145,58,0.15);
+  border-radius: 2px;
+}
+.md-preview h1, .md-preview h2, .md-preview h3 {
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--amber);
+  font-weight: 400;
+  margin: 10px 0 4px;
+  line-height: 1.2;
+}
+.md-preview h1 { font-size: 20px; }
+.md-preview h2 { font-size: 17px; }
+.md-preview h3 { font-size: 14px; }
+.md-preview strong { color: var(--warm-white); font-weight: 600; }
+.md-preview em { font-style: italic; color: var(--amber-dim); }
+.md-preview code {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  background: rgba(200,145,58,0.08);
+  border: 1px solid rgba(200,145,58,0.15);
+  padding: 1px 5px;
+  border-radius: 2px;
+  color: var(--amber);
+}
+.md-preview pre {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.md-preview pre code {
+  background: none; border: none; padding: 0; font-size: 11px; color: var(--warm-white);
+}
+.md-preview ul, .md-preview ol { padding-left: 18px; margin: 6px 0; }
+.md-preview li { margin: 3px 0; }
+.md-preview a { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
+.md-preview blockquote {
+  border-left: 2px solid rgba(200,145,58,0.4);
+  padding-left: 12px;
+  margin: 6px 0;
+  color: var(--muted);
+  font-style: italic;
+}
+.md-preview hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.md-preview p { margin: 4px 0; }
 
 /* ─── Scroll helpers ─────────────────────────── */
 .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }

@@ -13,8 +13,6 @@ import TodoList from './components/TodoList'
 import AgentChat from './components/AgentChat'
 import './index.css'
 
-const SECTIONS = ['overview', 'quarterly', 'projects', 'habits', 'finance', 'health', 'travel', 'reflect']
-
 export default function App() {
   const [activeSection, setActiveSection] = useState('overview')
   const store = useStore()

@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import RichTextEditor from './RichTextEditor'
+
+// Strip HTML tags for plain-text previews
+const stripHtml = (html) => (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 
 const CATEGORIES = ['all', 'health', 'finance', 'travel', 'career', 'personal']
 const STATUSES = ['planned', 'in-progress', 'completed', 'paused']
@@ -33,7 +37,7 @@ function ProjectModal({ project, onClose, onSave, onDelete }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-box" onClick={e => e.stopPropagation()}>
+      <div className="modal-box modal-box-wide" onClick={e => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <span className="font-serif" style={{ fontSize: '20px', color: 'var(--amber)' }}>
             {project ? 'Edit Project' : 'New Project'}
@@ -41,55 +45,70 @@ function ProjectModal({ project, onClose, onSave, onDelete }) {
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--muted)', fontSize: '18px' }}>✕</button>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div>
-            <div className="section-label" style={{ marginBottom: '5px' }}>Title</div>
-            <input value={form.title} onChange={e => set('title', e.target.value)} placeholder="Project title..." />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        <div style={{ display: 'flex', gap: '20px' }}>
+          {/* Left column: fields */}
+          <div style={{ flex: '0 0 260px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div>
-              <div className="section-label" style={{ marginBottom: '5px' }}>Category</div>
-              <select value={form.category} onChange={e => set('category', e.target.value)}>
-                {CATEGORIES.filter(c => c !== 'all').map(c => (
-                  <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+              <div className="section-label" style={{ marginBottom: '5px' }}>Title</div>
+              <input value={form.title} onChange={e => set('title', e.target.value)} placeholder="Project title..." />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div>
+                <div className="section-label" style={{ marginBottom: '5px' }}>Category</div>
+                <select value={form.category} onChange={e => set('category', e.target.value)}>
+                  {CATEGORIES.filter(c => c !== 'all').map(c => (
+                    <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <div className="section-label" style={{ marginBottom: '5px' }}>Priority</div>
+                <select value={form.priority} onChange={e => set('priority', e.target.value)}>
+                  {PRIORITIES.map(p => <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>)}
+                </select>
+              </div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+              <div>
+                <div className="section-label" style={{ marginBottom: '5px' }}>Status</div>
+                <select value={form.status} onChange={e => set('status', e.target.value)}>
+                  {STATUSES.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+                </select>
+              </div>
+              <div>
+                <div className="section-label" style={{ marginBottom: '5px' }}>Target Date</div>
+                <input type="date" value={form.targetDate} onChange={e => set('targetDate', e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <div className="section-label" style={{ marginBottom: '5px' }}>Tags (press Enter)</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '5px' }}>
+                {(form.tags || []).map((tag, i) => (
+                  <span key={i} className="tag tag-amber" style={{ cursor: 'pointer' }} onClick={() => removeTag(i)}>
+                    {tag} ✕
+                  </span>
                 ))}
-              </select>
-            </div>
-            <div>
-              <div className="section-label" style={{ marginBottom: '5px' }}>Priority</div>
-              <select value={form.priority} onChange={e => set('priority', e.target.value)}>
-                {PRIORITIES.map(p => <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>)}
-              </select>
+              </div>
+              <input
+                value={tagInput} onChange={e => setTagInput(e.target.value)}
+                onKeyDown={addTag} placeholder="Add tag..."
+              />
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            <div>
-              <div className="section-label" style={{ marginBottom: '5px' }}>Status</div>
-              <select value={form.status} onChange={e => set('status', e.target.value)}>
-                {STATUSES.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
-              </select>
+
+          {/* Right column: rich text notes */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+              <div className="section-label">Notes</div>
+              <span style={{ fontSize: '9px', fontFamily: 'Space Mono', color: 'rgba(200,145,58,0.4)', letterSpacing: '0.08em' }}>
+                TYPE / FOR COMMANDS
+              </span>
             </div>
-            <div>
-              <div className="section-label" style={{ marginBottom: '5px' }}>Target Date</div>
-              <input type="date" value={form.targetDate} onChange={e => set('targetDate', e.target.value)} />
-            </div>
-          </div>
-          <div>
-            <div className="section-label" style={{ marginBottom: '5px' }}>Notes</div>
-            <textarea value={form.notes} onChange={e => set('notes', e.target.value)} placeholder="Details, context, links..." />
-          </div>
-          <div>
-            <div className="section-label" style={{ marginBottom: '5px' }}>Tags (press Enter)</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '5px' }}>
-              {(form.tags || []).map((tag, i) => (
-                <span key={i} className="tag tag-amber" style={{ cursor: 'pointer' }} onClick={() => removeTag(i)}>
-                  {tag} ✕
-                </span>
-              ))}
-            </div>
-            <input
-              value={tagInput} onChange={e => setTagInput(e.target.value)}
-              onKeyDown={addTag} placeholder="Add tag..."
+            <RichTextEditor
+              key={project?.id || 'new'}
+              value={form.notes}
+              onChange={v => set('notes', v)}
+              placeholder="Write notes, or type / to add headings, lists, code blocks…"
             />
           </div>
         </div>
@@ -154,7 +173,7 @@ function ProjectCard({ project, onClick }) {
       {/* Notes preview */}
       {project.notes && (
         <p style={{ fontSize: '11px', color: 'var(--muted)', lineHeight: 1.5, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-          {project.notes}
+          {stripHtml(project.notes)}
         </p>
       )}
 
